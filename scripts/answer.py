@@ -43,8 +43,14 @@ Reply with the exact value from the table cell only, nothing else. If the contex
 
 
 def norm(s: str) -> str:
+    """Fold case and spaces; drop Markdown markup (bold, code, <br>, link targets) so a cell copied verbatim from
+    Markdown context matches the same cell copied from plain text."""
+    s = re.sub(r"[\u200b-\u200d\u2060\ufeff]", "", s)   # zero-width characters (some cells start with one)
+    s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = s.replace("<br>", " ").replace("\\|", "|")
     s = s.lower().replace("**", "").replace("`", "")
     s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+([,.;:)])", r"\1", s)
     return s.strip(" .,:;\"'")
 
 
@@ -54,12 +60,12 @@ def grade(ans: str, gold: str) -> tuple[bool, bool]:
     return strict, g in a
 
 
-def call(model: str, prompt: str, token: str, timeout: int = 900) -> dict:
+def call(model: str, prompt: str, token: str, timeout: int = 900, effort: str = "low") -> dict:
     env = dict(os.environ, DISABLE_AUTOUPDATER="1")
     if token:
         env = {k: v for k, v in env.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
         env["CLAUDE_CODE_OAUTH_TOKEN"] = token
-    cmd = [CLI, "-p", "--model", model, "--effort", "low", "--no-session-persistence", "--strict-mcp-config",
+    cmd = [CLI, "-p", "--model", model, "--effort", effort, "--no-session-persistence", "--strict-mcp-config",
            "--setting-sources", "", "--tools", "", "--output-format", "json",
            "--system-prompt", SYSTEM]
     try:
@@ -78,7 +84,20 @@ def call(model: str, prompt: str, token: str, timeout: int = 900) -> dict:
     return out
 
 
+def regrade(path: str) -> None:
+    """Grade a run file again with the current grade() (the answers are kept)."""
+    rows = [json.loads(l) for l in open(path)]
+    for r in rows:
+        if not r.get("error"):
+            r["correct"], r["lenient"] = grade(r["answer"], r["gold"])
+    Path(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["regrade"]:
+        for p in sys.argv[2:]:
+            regrade(p)
+        return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages", default="data/pages.jsonl")
     ap.add_argument("--questions", default="data/questions.jsonl")
@@ -86,6 +105,7 @@ def main() -> int:
     ap.add_argument("--arms", default="page_md,page_text,top5_md,top5_text")
     ap.add_argument("--out", required=True)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--effort", default="low")
     ap.add_argument("--token-file", default=os.path.join(os.environ.get("CREDENTIALS_DIRECTORY", "/nonexistent"), "oauth"),
                     help="optional file with a CLI token; without it the CLI's own login is used")
     ap.add_argument("--cli", default=os.environ.get("CLAUDE_CLI", CLI))
@@ -98,8 +118,9 @@ def main() -> int:
     idx_md = BM25([(i, c) for i, p in pages.items() for c in markdown_chunks(md[i], p["title"])]) if "top5_md" in arms else None
     idx_tx = BM25([(i, c) for i, p in pages.items() for c in text_chunks(tx[i], p["title"])]) if "top5_text" in arms else None
     token = open(a.token_file).read().strip() if os.path.exists(a.token_file) else ""
-    global CLI
-    CLI = a.cli
+    globals()["CLI"] = a.cli
+    cli_version = subprocess.run([a.cli, "--version"], capture_output=True, text=True).stdout.strip()
+    print("CLI", a.cli, cli_version, flush=True)
     done = {(r["qid"], r["arm"]) for r in map(json.loads, open(a.out))} if Path(a.out).exists() else set()
 
     def context(q, arm):
@@ -115,9 +136,9 @@ def main() -> int:
 
     def one(job):
         q, arm = job
-        r = call(a.model, PROMPT.format(context=context(q, arm), question=q["question"]), token)
+        r = call(a.model, PROMPT.format(context=context(q, arm), question=q["question"]), token, effort=a.effort)
         strict, lenient = grade(r.get("text", ""), q["answer"]) if not r.get("error") else (None, None)
-        rec = dict(qid=q["qid"], arm=arm, model=a.model, gold=q["answer"], answer=r.get("text", "")[:300],
+        rec = dict(qid=q["qid"], arm=arm, model=a.model, effort=a.effort, cli_version=cli_version, gold=q["answer"], answer=r.get("text", "")[:300],
                    correct=strict, lenient=lenient, **{k: r.get(k) for k in ("error", "answered_model", "in_tokens")})
         with LOCK, open(a.out, "a") as f:
             f.write(json.dumps(rec) + "\n")

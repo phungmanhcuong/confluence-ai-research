@@ -1,0 +1,47 @@
+{
+ "md_key": {
+  "recall_at_1": 0.7636,
+  "recall_at_5": 0.9152,
+  "n": 165
+ },
+ "md_key_clean": {
+  "recall_at_1": 0.7636,
+  "recall_at_5": 0.9152,
+  "n": 165
+ },
+ "md_question": {
+  "recall_at_1": 0.897,
+  "recall_at_5": 0.9879,
+  "n": 165
+ },
+ "native_key": {
+  "recall_at_1": 0.5636,
+  "recall_at_5": 0.6545,
+  "n": 165
+ },
+ "native_key_clean": {
+  "recall_at_1": 0.5152,
+  "recall_at_5": 0.7455,
+  "n": 165
+ },
+ "native_question": {
+  "recall_at_1": 0.1091,
+  "recall_at_5": 0.2242,
+  "n": 165
+ },
+ "text_key": {
+  "recall_at_1": 0.7939,
+  "recall_at_5": 0.9273,
+  "n": 165
+ },
+ "text_key_clean": {
+  "recall_at_1": 0.7939,
+  "recall_at_5": 0.9273,
+  "n": 165
+ },
+ "text_question": {
+  "recall_at_1": 0.8909,
+  "recall_at_5": 0.9758,
+  "n": 165
+ }
+}

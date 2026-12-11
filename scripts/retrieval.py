@@ -1,6 +1,8 @@
 """Experiment 2: does the right page come back? Recall@1 and @5 of the question's source page.
 
-Arms (each with the full question, and with only the row key as the query: what an agent would type):
+Arms (each with the full question, with only the row key as the query (what an agent would type), and with the
+key's punctuation replaced by spaces (Confluence's search rejects some keys, e.g. "kafka.server:type=..." gives HTTP
+500)):
   native_*   Confluence's own search (CQL siteSearch, live REST API, same 1,436-page scope)
   md_*       BM25 over heading-aware Markdown chunks (this repo's converter)
   text_*     BM25 over fixed windows of the rendered page's plain text
@@ -9,6 +11,7 @@ Arms (each with the full question, and with only the row key as the query: what 
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -35,7 +38,8 @@ def main() -> int:
     rows = []
     for q in qs:
         r = dict(qid=q["qid"])
-        for qname, query in (("question", q["question"]), ("key", q["key"])):
+        clean = re.sub(r"[^0-9A-Za-z]+", " ", q["key"]).strip()   # what an agent tries after a syntax error
+        for qname, query in (("question", q["question"]), ("key", q["key"]), ("key_clean", clean)):
             try:
                 d = conf.search(f"{SCOPE} and siteSearch ~ {cql_str(query)}", limit=5)
                 r[f"native_{qname}"] = [x["id"] for x in d.get("results", [])]

@@ -1,0 +1,20 @@
+CLI 2.1.335 haiku n={'page_md': 165, 'page_text': 165, 'top5_md': 165, 'top5_text': 165} errors=0 strict={'page_md': 0.721, 'page_text': 0.673, 'top5_md': 0.655, 'top5_text': 0.661}
+   page_md vs page_text: up 30 down 22 p 0.3317
+   top5_md vs top5_text: up 30 down 31 p 1.0
+   page_md vs top5_md: up 31 down 20 p 0.1608
+   page_text vs top5_text: up 29 down 27 p 0.8939
+CLI 2.1.335 sonnet n={'top5_md': 165, 'page_text': 165, 'page_md': 165, 'top5_text': 165} errors=0 strict={'page_md': 0.97, 'page_text': 0.964, 'top5_md': 0.933, 'top5_text': 0.903}
+   page_md vs page_text: up 1 down 0 p 1.0
+   top5_md vs top5_text: up 8 down 3 p 0.2266
+   page_md vs top5_md: up 6 down 0 p 0.0312
+   page_text vs top5_text: up 11 down 1 p 0.0063
+CLI 2.1.284 haiku n={'top5_md': 165, 'page_md': 165, 'page_text': 165, 'top5_text': 165} errors=0 strict={'page_md': 0.921, 'page_text': 0.909, 'top5_md': 0.879, 'top5_text': 0.818}
+   page_md vs page_text: up 10 down 8 p 0.8145
+   top5_md vs top5_text: up 19 down 9 p 0.0872
+   page_md vs top5_md: up 13 down 6 p 0.1671
+   page_text vs top5_text: up 18 down 3 p 0.0015
+CLI 2.1.284 sonnet n={'page_md': 165, 'top5_md': 165, 'top5_text': 165, 'page_text': 165} errors=0 strict={'page_md': 0.97, 'page_text': 0.964, 'top5_md': 0.939, 'top5_text': 0.921}
+   page_md vs page_text: up 1 down 0 p 1.0
+   top5_md vs top5_text: up 6 down 3 p 0.5078
+   page_md vs top5_md: up 6 down 1 p 0.125
+   page_text vs top5_text: up 8 down 1 p 0.0391

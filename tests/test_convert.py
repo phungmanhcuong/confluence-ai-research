@@ -35,3 +35,10 @@ def test_markdown_keeps_structure():
 def test_baseline_loses_code():
     txt = text_of_html(PAGE)
     assert "records-lag" in txt and "lag = end - pos" not in txt   # a generic extractor drops CDATA bodies
+
+
+def test_block_macro_inside_list_item():
+    page = ('<ul><li><ac:structured-macro ac:name="jira"><ac:parameter ac:name="server">ASF JIRA</ac:parameter>'
+            '<ac:parameter ac:name="key">KAFKA-15387</ac:parameter></ac:structured-macro> we removed it</li></ul>')
+    md = to_markdown(page)
+    assert "KAFKA-15387" in md and "ASF JIRA" not in md

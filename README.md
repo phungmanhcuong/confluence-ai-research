@@ -4,7 +4,18 @@ How well can an LLM work with Confluence pages, and what helps? Measured on a re
 (the Apache Software Foundation's Confluence, 1,436 Kafka Improvement Proposal pages), with ground truth that no
 model writes or grades.
 
-Status: work in progress. Results land in `reports/` as each experiment finishes.
+## Findings (details and every number: [`reports/RESULTS.md`](reports/RESULTS.md))
+
+1. **Retrieval is the weak link, and Confluence's own search is weaker than a local index.** For a question, the
+   source page is in Confluence's top 5 search results 22 % of the time (65-75 % when the exact row key is the
+   query); a BM25 index over converted pages: 98.8 %.
+2. **Read `body.view` or convert the storage format properly.** Stripping tags from `body.storage` loses 99.9 % of
+   code blocks (CDATA inside macros) and 80 % of page links. This repo's converter, plain view text and
+   `markdownify` keep 98-100 %.
+3. **Markdown vs plain text does not change answer accuracy** (no significant difference in 4 of 4 settings,
+   Claude Haiku 5.5 and Sonnet 5.5). **Whole pages beat top-5 chunks** for Sonnet (0.964-0.970 vs 0.903-0.939).
+4. **Pin the harness.** `claude -p` with its default system prompt answers document questions badly (use
+   `--system-prompt`), and the same model and flags gave Haiku 0.673 on one CLI version and 0.909 on another.
 
 ## What is here
 
@@ -43,6 +54,20 @@ python3 -m pytest -q
 ```
 
 Standard library only, except `markdownify` (a baseline) and `pytest`. The answering step needs the Claude Code CLI.
+
+## Related work (checked 11 December 2026)
+
+- Atlassian's [Rovo MCP server](https://support.atlassian.com/rovo/docs/atlassian-remote-mcp-server/) (cloud-hosted,
+  OAuth, acts with the signed-in user's permissions; Jira, Confluence and other Atlassian apps) and its
+  [developer docs](https://developer.atlassian.com/cloud/rovo-mcp/).
+- [`mcp-atlassian`](https://github.com/sooperset/mcp-atlassian), a community MCP server whose `confluence_search`
+  tool takes CQL or plain text (also for Server/Data Center).
+- Exporters from storage format to Markdown, e.g. [`confluence-markdown-exporter`](https://pypi.org/project/confluence-markdown-exporter/);
+  the format itself: [Confluence Storage Format](https://confluence.atlassian.com/conf711/confluence-storage-format-1044781483.html).
+- General RAG chunking and table studies (no Confluence-specific benchmark found):
+  [HiChunk, arXiv 2509.11552](https://arxiv.org/abs/2509.11552),
+  [PDF parsing and chunking for financial QA, arXiv 2604.12047](https://arxiv.org/abs/2604.12047),
+  [LangChain, Benchmarking RAG on tables](https://blog.langchain.com/benchmarking-rag-on-tables/).
 
 ## Licence
 

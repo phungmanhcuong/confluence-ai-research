@@ -204,7 +204,9 @@ def _list(n: Node, depth: int) -> str:
             if isinstance(c, Node) and c.tag in ("ul", "ol"):
                 nested.append(_list(c, depth + 1))
             elif isinstance(c, Node) and c.tag in BLOCK:
-                inline.append(_blocks_str(c).strip().replace("\n", " "))
+                part: list[str] = []
+                _block(c, part)   # the node itself (a macro is rendered as a macro, not just its children)
+                inline.append(" ".join(x.strip().replace("\n", " ") for x in part))
             else:
                 inline.append(_inline_str(_wrap(c)))
         lines.append("  " * depth + f"{mark} " + re.sub(r"[ \t]+", " ", "".join(inline)).strip())
