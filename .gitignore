@@ -1,0 +1,7 @@
+__pycache__/
+.local/
+venv/
+data/
+runs/
+logs/
+*.pyc
