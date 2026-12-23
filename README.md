@@ -69,6 +69,10 @@ Standard library only, except `markdownify` (a baseline) and `pytest`. The answe
   [PDF parsing and chunking for financial QA, arXiv 2604.12047](https://arxiv.org/abs/2604.12047),
   [LangChain, Benchmarking RAG on tables](https://blog.langchain.com/benchmarking-rag-on-tables/).
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the checks. Security: [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 Code: MIT. The wiki pages are not redistributed; `scripts/fetch.py` downloads them from the public site.
